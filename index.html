@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>电子书封面 · 字体工坊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;0,9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#f5f5f7; --bg-bot:#e9ebef;
+    --card:#ffffff;
+    --ink:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+    --accent:#0071e3; --accent-press:#0060c0; --accent-soft:rgba(0,113,227,.10);
+    --hair:rgba(0,0,0,.08);
+    --ok:#1d8a4e; --ok-bg:#eaf7ef; --ok-line:#bfe6cf;
+    --err:#c0392b; --err-bg:#fdecea; --err-line:#f5c6c0;
+    --sans:"Manrope","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    --serif:"Fraunces","Songti SC","SimSun",Georgia,serif;
+    --radius:22px;
+    --shadow:0 6px 30px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-hover:0 16px 46px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans); color:var(--ink);
+    background:linear-gradient(180deg,var(--bg-top),var(--bg-bot));
+    background-attachment:fixed; min-height:100vh;
+    padding:56px 18px 72px;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:720px; margin:0 auto}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center; margin-bottom:42px}
+  .hero .mark{
+    width:62px; height:62px; margin:0 auto 20px; border-radius:19px;
+    background:linear-gradient(145deg,#2aa0ff,#0060c0);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 12px 30px rgba(0,113,227,.38);
+  }
+  .hero .mark svg{width:32px; height:32px; stroke:#fff}
+  .hero .eyebrow{
+    font-family:var(--serif); font-style:italic; color:var(--accent);
+    font-size:15px; letter-spacing:.01em; margin-bottom:8px;
+  }
+  .hero h1{
+    font-size:34px; line-height:1.16; margin:0 0 12px;
+    font-weight:600; letter-spacing:-.02em;
+  }
+  .hero .sub{
+    font-size:15px; color:var(--muted); margin:0 auto;
+    line-height:1.65; max-width:460px;
+  }
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+    padding:30px 30px 28px; margin-bottom:20px; box-shadow:var(--shadow);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+    animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards;
+  }
+  .card:hover{transform:translateY(-2px); box-shadow:var(--shadow-hover)}
+  .card:nth-child(2){animation-delay:.04s}
+  .card:nth-child(3){animation-delay:.10s}
+  .card:nth-child(4){animation-delay:.16s}
+  .card:nth-child(5){animation-delay:.22s}
+  .card:nth-child(6){animation-delay:.28s}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+
+  .step{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+  .step .n{
+    width:28px; height:28px; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent);
+    font-size:13px; font-weight:700; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step h2{font-size:18px; margin:0; font-weight:600; letter-spacing:-.01em}
+
+  .hint{font-size:13px; color:var(--muted); margin:2px 0 14px; line-height:1.65}
+  .lbl{display:block; font-size:13px; font-weight:600; color:var(--ink); margin-bottom:8px; letter-spacing:.01em}
+
+  /* ---------- File dropzone ---------- */
+  .file{
+    display:block; position:relative; border:1.5px dashed var(--hair); border-radius:14px;
+    padding:20px 16px; text-align:center; cursor:pointer; transition:.2s;
+    background:linear-gradient(180deg,#fbfbfd,#f6f7f9);
+    font-size:13px; color:var(--faint); line-height:1.5;
+  }
+  .file:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .file.drag{border-color:var(--accent); background:var(--accent-soft); color:var(--accent)}
+  .file input{display:none}
+  .file .ic{width:24px; height:24px; margin:0 auto 9px; opacity:.5; display:block; transition:.2s}
+  .file:hover .ic{opacity:.9}
+
+  /* ---------- Preview ---------- */
+  .preview{
+    margin-top:14px; border:1px solid var(--hair); border-radius:14px; background:#fafafc;
+    padding:14px; display:flex; gap:16px; align-items:center; min-height:64px;
+  }
+  .preview img{
+    height:142px; width:auto; border-radius:5px;
+    box-shadow:0 12px 30px rgba(0,0,0,.22); border:1px solid rgba(0,0,0,.06);
+  }
+  .preview .ph{flex:1; font-size:13px; color:var(--muted); line-height:1.6}
+
+  /* ---------- Segmented control (Apple style) ---------- */
+  .segment{display:flex; background:rgba(118,118,128,.12); border-radius:999px; padding:3px; gap:3px}
+  .segment label{
+    flex:1; text-align:center; padding:9px 0; border-radius:999px; cursor:pointer;
+    font-size:14px; color:var(--ink); font-weight:500; user-select:none;
+    transition:all .28s cubic-bezier(.34,1.4,.5,1);
+  }
+  .segment label.sel{background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.14); font-weight:600}
+  .segment input{display:none}
+
+  /* ---------- Inputs ---------- */
+  .input, .bselect{
+    width:100%; padding:11px 14px; border:1px solid var(--hair); border-radius:12px;
+    font-size:13px; font-family:var(--sans); color:var(--ink); background:#fff; transition:.2s;
+  }
+  .bselect{margin-top:12px; cursor:pointer}
+  .input:focus, .bselect:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+
+  /* ---------- Layout ---------- */
+  .row{display:flex; gap:18px; flex-wrap:wrap}
+  .field{flex:1 1 240px; min-width:0}
+
+  /* ---------- Pill & button ---------- */
+  .title-pill{
+    display:inline-block; background:var(--accent-soft); color:var(--accent);
+    border-radius:999px; padding:5px 14px; font-size:13px; font-weight:600; margin-top:2px;
+  }
+  button.go{
+    width:100%; margin-top:10px; padding:15px; border:0; border-radius:999px;
+    background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer;
+    letter-spacing:.02em; box-shadow:0 8px 22px rgba(0,113,227,.30);
+    transition:transform .12s ease, background .2s, box-shadow .2s;
+  }
+  button.go:hover{background:#0a78ee; box-shadow:0 10px 26px rgba(0,113,227,.38)}
+  button.go:active{transform:scale(.985)}
+  button.go:disabled{background:#c7c7cc; box-shadow:none; cursor:not-allowed}
+
+  /* ---------- Status ---------- */
+  .status{margin-top:16px; font-size:13.5px; padding:13px 16px; border-radius:14px; display:none; line-height:1.6}
+  .status.err{display:block; background:var(--err-bg); color:var(--err); border:1px solid var(--err-line)}
+  .status.ok{display:block; background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-line)}
+  .status.busy{display:block; background:#f0f4f8; color:var(--muted); border:1px solid var(--hair)}
+  .status a{color:var(--accent); font-weight:700; text-decoration:none}
+  .status a:hover{text-decoration:underline}
+  .spin{
+    display:inline-block; width:13px; height:13px; margin-right:8px; vertical-align:-2px;
+    border:2px solid rgba(110,110,115,.35); border-top-color:var(--accent);
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Font preview sample ---------- */
+  #fontPrev{
+    border:1px solid var(--hair); border-radius:14px; padding:18px 20px;
+    background:linear-gradient(180deg,#fff,#fbfbfd);
+    font-size:17px; line-height:2.1; color:var(--ink); min-height:120px;
+    transition:font-family .3s;
+  }
+
+  footer{text-align:center; color:var(--faint); font-size:12.5px; margin-top:26px; line-height:1.8}
+  footer code{background:rgba(0,0,0,.05); padding:1px 7px; border-radius:6px; font-size:12px; font-family:var(--sans)}
+  footer a{color:var(--accent); text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+
+  @media (max-width:560px){
+    body{padding:38px 14px 56px}
+    .card{padding:22px 18px}
+    .hero h1{font-size:27px}
+    .row{gap:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/>
+        <path d="M5 4v14a2 2 0 0 0 2 2h11"/>
+        <path d="M9 9h6M9 13h4"/>
+      </svg>
+    </div>
+    <div class="eyebrow">For your Kindle</div>
+    <h1>电子书封面 · 字体工坊</h1>
+    <p class="sub">只做两件小事：换张好看的封面，挑套舒服的字体。剩下的，交给你和你的 Kindle。</p>
+  </header>
+
+  <!-- 1. 上传 -->
+  <div class="card">
+    <div class="step"><div class="n">1</div><h2>放进一本书</h2></div>
+    <p class="hint">支持 EPUB / MOBI / AZW3。我们会先在内部转成 EPUB 改好，再交还成你的 Kindle 格式。</p>
+    <label class="file" id="srcDrop">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/>
+      </svg>
+      点击，或把电子书拖进来
+      <input type="file" id="srcFile" accept=".epub,.mobi,.azw3,.kfx"/>
+    </label>
+    <div style="margin-top:18px">
+      <label class="lbl" for="calibrePath">Calibre 路径（可选）</label>
+      <input id="calibrePath" class="input" type="text" placeholder="一般不用填 · 留空自动探测，如 D:\Calibre\ebook-convert.exe"/>
+      <p class="hint" style="margin-top:8px">只有自动探测失败时，才需要手动指向 <code>ebook-convert</code>。填过会帮你记住。</p>
+    </div>
+    <div id="srcInfo" style="margin-top:14px;display:none">
+      <span class="title-pill" id="bookTitle">—</span>
+      <div class="preview" id="curCoverWrap">
+        <div class="ph" id="curCoverPh">当前封面：无</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 封面 -->
+  <div class="card">
+    <div class="step"><div class="n">2</div><h2>换张封面</h2></div>
+    <p class="hint">一张图，同时用在 Kindle 休眠画面和翻开书时的封面页。随便传张 JPG/PNG，我们会自动调成推荐尺寸、并确认书里真有封面页。</p>
+    <label class="file" id="covDrop">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-4-7 6"/>
+      </svg>
+      点击，或把封面图拖进来（可留空，保持原样）
+      <input type="file" id="covFile" accept="image/*"/>
+    </label>
+    <div class="preview" id="covPreview" style="display:none">
+      <img id="covImg" alt="新封面预览"/>
+      <div class="ph" id="covName"></div>
+    </div>
+  </div>
+
+  <!-- 3. 字体 -->
+  <div class="card">
+    <div class="step"><div class="n">3</div><h2>挑套字体</h2></div>
+    <p class="hint">中文、英文各来一个，正文会自动按字符分流——中文归中文字体，英文归英文字体。只改正文，标题保持书的原样。两边都给才生效。</p>
+    <div class="row">
+      <div class="field">
+        <label class="lbl">中文字体</label>
+        <div class="segment" id="cjkSeg">
+          <label class="sel"><input type="radio" name="cjkSrc" value="upload" checked/>上传</label>
+          <label><input type="radio" name="cjkSrc" value="builtin"/>内置</label>
+        </div>
+        <label class="file" id="cjkDrop" style="margin-top:12px">选择中文字体文件（可选）
+          <input type="file" id="cjkFile" accept=".ttf,.otf,.woff,.woff2"/>
+        </label>
+        <select id="cjkBuiltin" class="bselect" style="display:none"></select>
+        <div class="hint" id="cjkName" style="margin:10px 0 0">未选择</div>
+      </div>
+      <div class="field">
+        <label class="lbl">英文字体</label>
+        <div class="segment" id="latSeg">
+          <label class="sel"><input type="radio" name="latSrc" value="upload" checked/>上传</label>
+          <label><input type="radio" name="latSrc" value="builtin"/>内置</label>
+        </div>
+        <label class="file" id="latDrop" style="margin-top:12px">选择英文字体文件（可选）
+          <input type="file" id="latFile" accept=".ttf,.otf,.woff,.woff2"/>
+        </label>
+        <select id="latBuiltin" class="bselect" style="display:none"></select>
+        <div class="hint" id="latName" style="margin:10px 0 0">未选择</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预览 -->
+  <div class="card">
+    <div class="step"><div class="n">✶</div><h2>先看看效果</h2></div>
+    <p class="hint">导出前，这里实时显示新封面缩略图，并用你选的字体渲染一段正文示例——中文落中文字体、英文落英文字体，一目了然。</p>
+    <div class="row">
+      <div class="field">
+        <label class="lbl">封面预览</label>
+        <div class="preview" id="prevCover" style="min-height:172px">
+          <div class="ph">还没选新封面（将保持原封面）</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl">字体效果 · 正文示例</label>
+        <div id="fontPrev">
+          床前明月光，疑是地上霜。举头望明月，低头思故乡。<br/>
+          The quick brown fox jumps over the lazy dog.<br/>
+          数字 0123456789 与 ABCabc 混排示例。
+        </div>
+        <div class="hint" id="fontPrevHint">尚未选择字体</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 导出 -->
+  <div class="card">
+    <div class="step"><div class="n">4</div><h2>导出</h2></div>
+    <label class="lbl">想要哪种格式？</label>
+    <div class="segment" id="fmtRadios">
+      <label class="sel"><input type="radio" name="fmt" value="azw3" checked/>AZW3</label>
+      <label><input type="radio" name="fmt" value="mobi"/>MOBI</label>
+    </div>
+    <button class="go" id="goBtn" type="button" disabled>处理并导出</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <footer>
+    原文件不会被改动，结果另存为 <code>原名_edit.azw3</code>。<br/>
+    第一次用，先装好 <a href="https://calibre-ebook.com/" target="_blank">Calibre</a> 就好。
+  </footer>
+</div>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+let uploaded = false;
+
+function fileToB64(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      const buf = new Uint8Array(r.result);
+      let bin = "";
+      const chunk = 0x8000;
+      for(let i=0;i<buf.length;i+=chunk){
+        bin += String.fromCharCode.apply(null, buf.subarray(i,i+chunk));
+      }
+      res({name:file.name, data:btoa(bin)});
+    };
+    r.onerror = rej;
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function showStatus(type, html){
+  const el = $("status");
+  el.className = "status " + type;
+  el.innerHTML = (type==="busy" ? '<span class="spin"></span>' : '') + html;
+}
+
+// 选中样式（导出格式分段控件）
+$("fmtRadios").addEventListener("change", e=>{
+  document.querySelectorAll("#fmtRadios label").forEach(l=>l.classList.remove("sel"));
+  e.target.closest("label").classList.add("sel");
+});
+
+// 1. 上传源书
+$("srcFile").addEventListener("change", async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  showStatus("busy","正在为你拆封这本书…");
+  try{
+    const b = await fileToB64(f);
+    const r = await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:f.name, data:b.data})});
+    const j = await r.json();
+    if(!r.ok || j.error){ showStatus("err", "这本书打不开：" + (j.error||"未知错误")); return; }
+    $("srcInfo").style.display = "block";
+    $("bookTitle").textContent = "书名：" + (j.title||"未命名");
+    const wrap = $("curCoverWrap");
+    if(j.cover){
+      wrap.innerHTML = `<img src="${j.cover}" alt="当前封面"/><div class="ph">当前封面预览</div>`;
+    } else {
+      wrap.innerHTML = `<div class="ph">当前封面：无（将为你创建）</div>`;
+    }
+    uploaded = true;
+    $("goBtn").disabled = false;
+    showStatus("ok", "拆好了，接下来挑张封面、或换套字体吧。");
+  }catch(err){ showStatus("err","哎呀，读取出了点问题："+err.message); }
+});
+
+// 2. 封面预览
+$("covFile").addEventListener("change", async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f);
+  $("covPreview").style.display = "flex";
+  $("covImg").src = url;
+  $("covName").textContent = f.name;
+  $("prevCover").innerHTML = `<img src="${url}" alt="封面预览"/><div class="ph">新封面预览</div>`;
+});
+
+// 3. 字体名（上传）
+$("cjkFile").addEventListener("change", e=>{ $("cjkName").textContent = e.target.files[0]?.name || "未选择"; cjkLabel = e.target.files[0]?.name||""; });
+$("latFile").addEventListener("change", e=>{ $("latName").textContent = e.target.files[0]?.name || "未选择"; latLabel = e.target.files[0]?.name||""; });
+
+// 3b. 预览：用所选字体实时渲染示例
+const CJK_RANGE = "U+3000-303F, U+3040-309F, U+30A0-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+2E80-2EFF, U+2F00-2FDF, U+2FF0-2FFF, U+20000-2A6DF, U+2A700-2B73F, U+2B740-2B81F, U+2B820-2CEAF, U+2F800-2FA1F, U+FE30-FE4F";
+const LATIN_RANGE = "U+0000-00FF, U+0100-017F, U+0180-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+2150-218F, U+2190-21FF, U+2200-22FF, U+2300-23FF, U+2400-243F, U+2440-245F, U+2460-24FF, U+2500-257F, U+2580-259F, U+25A0-25FF, U+2600-26FF, U+2700-27BF, U+27C0-27EF, U+27F0-27FF, U+2800-28FF, U+2900-297F, U+2980-29FF, U+2A00-2AFF, U+2B00-2BFF, U+2C00-2C5F, U+2C60-2C7F, U+2C80-2CFF, U+2D00-2D2F, U+2D30-2D7F, U+2D80-2DFF, U+2E00-2E7F";
+let cjkUrl = null, latUrl = null, cjkLabel = "", latLabel = "";
+async function applyFontPreview(){
+  const faces = [];
+  try{
+    if(cjkUrl){ const f = new FontFace("PrevCJK", `url(${cjkUrl})`, { unicodeRange: CJK_RANGE }); await f.load(); document.fonts.add(f); faces.push("PrevCJK"); }
+  }catch(e){ /* 字体加载失败则忽略 */ }
+  try{
+    if(latUrl){ const f = new FontFace("PrevLatin", `url(${latUrl})`, { unicodeRange: LATIN_RANGE }); await f.load(); document.fonts.add(f); faces.push("PrevLatin"); }
+  }catch(e){ /* 忽略 */ }
+  $("fontPrev").style.fontFamily = faces.length ? `"${faces.join('","')}",serif` : "inherit";
+  const names = [];
+  if(cjkUrl) names.push("中文：" + (cjkLabel || "已选"));
+  if(latUrl) names.push("英文：" + (latLabel || "已选"));
+  $("fontPrevHint").textContent = names.length ? "已套用预览 → " + names.join("，") : "尚未选择字体";
+}
+$("cjkFile").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  if(cjkUrl) URL.revokeObjectURL(cjkUrl);
+  cjkUrl = URL.createObjectURL(f); cjkLabel = f.name; applyFontPreview();
+});
+$("latFile").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  if(latUrl) URL.revokeObjectURL(latUrl);
+  latUrl = URL.createObjectURL(f); latLabel = f.name; applyFontPreview();
+});
+
+// 3c. 内置字体：初始化 / 切换 / 预览
+let builtinFonts = [];
+async function initBuiltin(){
+  try{
+    const cfg = await (await fetch("/api/config")).json();
+    if(cfg.calibrePath) $("calibrePath").value = cfg.calibrePath;
+    const b = await (await fetch("/api/builtin")).json();
+    builtinFonts = b.fonts || [];
+  }catch(e){ builtinFonts = []; }
+  fillBuiltin("cjkBuiltin", builtinFonts.filter(f=>f.slot==="cjk"));
+  fillBuiltin("latBuiltin", builtinFonts.filter(f=>f.slot==="latin"));
+  if(!builtinFonts.some(f=>f.slot==="cjk")) hideBuiltinRadio("cjkSrc");
+  if(!builtinFonts.some(f=>f.slot==="latin")) hideBuiltinRadio("latSrc");
+}
+function fillBuiltin(selId, opts){
+  $(selId).innerHTML = opts.map(o=>`<option value="${o.id}">${o.name}</option>`).join("");
+}
+function hideBuiltinRadio(name){
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r=>{ if(r.value==="builtin") r.closest("label").style.display="none"; });
+}
+function setSlotSource(slot){
+  const src = document.querySelector(`input[name="${slot}Src"]:checked`).value;
+  const seg = $(slot+"Seg");
+  seg.querySelectorAll("label").forEach(l=>l.classList.toggle("sel", l.querySelector("input").value===src));
+  const drop = $(slot+"Drop"), sel = $(slot+"Builtin");
+  if(src==="builtin"){ drop.style.display="none"; sel.style.display="block"; loadBuiltinPreview(slot, sel.value); }
+  else { drop.style.display=""; sel.style.display="none"; }
+}
+document.querySelectorAll('input[name="cjkSrc"]').forEach(r=>r.addEventListener("change",()=>setSlotSource("cjk")));
+document.querySelectorAll('input[name="latSrc"]').forEach(r=>r.addEventListener("change",()=>setSlotSource("latin")));
+$("cjkBuiltin").addEventListener("change", e=>loadBuiltinPreview("cjk", e.target.value));
+$("latBuiltin").addEventListener("change", e=>loadBuiltinPreview("latin", e.target.value));
+async function loadBuiltinPreview(slot, id){
+  if(!id) return;
+  try{
+    const blob = await (await fetch("/api/builtin-font?id="+encodeURIComponent(id))).blob();
+    const url = URL.createObjectURL(blob);
+    const meta = builtinFonts.find(f=>f.id===id) || {};
+    if(slot==="cjk"){ if(cjkUrl) URL.revokeObjectURL(cjkUrl); cjkUrl=url; cjkLabel="内置："+meta.name; }
+    else { if(latUrl) URL.revokeObjectURL(latUrl); latUrl=url; latLabel="内置："+meta.name; }
+    applyFontPreview();
+    $(slot+"Name").textContent = (slot==="cjk"?cjkLabel:latLabel);
+  }catch(e){}
+}
+initBuiltin();
+
+// 拖拽支持（让「放进一本书」「换张封面」更顺手）
+function enableDrag(zoneId, inputId){
+  const z = $(zoneId);
+  ["dragenter","dragover"].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault(); z.classList.add("drag");}));
+  ["dragleave","drop"].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault(); z.classList.remove("drag");}));
+  z.addEventListener("drop", e=>{
+    const f = e.dataTransfer.files[0]; if(!f) return;
+    const inp = $(inputId);
+    try{
+      const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+      inp.dispatchEvent(new Event("change"));
+    }catch(err){
+      showStatus("err","浏览器不支持直接拖入，请点击此处选择文件。");
+    }
+  });
+}
+enableDrag("srcDrop","srcFile");
+enableDrag("covDrop","covFile");
+
+// 4. 处理并导出
+$("goBtn").addEventListener("click", async ()=>{
+  if(!uploaded){ showStatus("err","先放一本书进来吧"); return; }
+  const fmt = document.querySelector('input[name="fmt"]:checked').value;
+  const payload = { output: fmt, calibrePath: $("calibrePath").value.trim() };
+  showStatus("busy","正在改封面、嵌字体，并导出 "+fmt.toUpperCase()+"…");
+
+  async function buildSlot(slot){
+    const src = document.querySelector(`input[name="${slot}Src"]:checked`).value;
+    if(src==="builtin"){
+      const id = $(slot+"Builtin").value;
+      return id ? {builtin:id} : null;
+    }
+    const f = $(slot+"File").files[0];
+    return f ? await fileToB64(f) : null;
+  }
+
+  try{
+    if($("covFile").files[0]) payload.cover = await fileToB64($("covFile").files[0]);
+    const cjk = await buildSlot("cjk");
+    const lat = await buildSlot("latin");
+    if(cjk) payload.cjk = cjk;
+    if(lat) payload.latin = lat;
+    const r = await fetch("/api/process",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)});
+    const j = await r.json();
+    if(!r.ok || j.error){ showStatus("err","没能处理好："+(j.error||"未知错误")); return; }
+    const sizeKB = (j.size/1024).toFixed(0);
+    showStatus("ok", `搞定 ✦ <b>${j.filename}</b>（${sizeKB} KB）已生成，正在下载。<a href="${j.download}">点这里也能下载</a>`);
+    const a = document.createElement("a"); a.href = j.download; a.download = j.filename; a.click();
+  }catch(err){ showStatus("err","出了点意外："+err.message); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 字体为二进制大文件（内置「霞鹜文楷」「Humor Sans」），运行时通过
+# download_fonts.py 获取，不纳入版本库，避免仓库臃肿。
+fonts/
+
+# 运行时临时目录（上传的书、处理中间文件，每次使用自动重建）
+work/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 本地配置（可能含本机 Calibre 安装路径等环境信息）
+config.json
